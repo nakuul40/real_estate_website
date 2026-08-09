@@ -11,20 +11,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:real_estate_website/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('tapping a navigation item scrolls to its section', (
+    WidgetTester tester,
+  ) async {
+    final view = tester.view;
+    view.physicalSize = const Size(1440, 1600);
+    view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const RealEstateApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    final scrollView = tester.widget<SingleChildScrollView>(
+      find.byType(SingleChildScrollView),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(scrollView.controller, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey('nav-contact')));
+    await tester.pumpAndSettle();
+
+    expect(scrollView.controller!.offset, greaterThan(0));
   });
 }
