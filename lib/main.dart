@@ -171,9 +171,9 @@ class _HomePageState extends State<HomePage> {
                               Container(
                                 key: _ongoingKey,
                                 child: const _ProjectSection(
-                                  title: 'Ongoing Projects',
+                                  title: 'Ongoing Project',
                                   description:
-                                      'Our ongoing developments are crafted with precision, comfort, and future-ready design.',
+                                      'Sai Adhaar V, A boutique residential enclave of premium flats, crafted for those who value spacious interiors, high-quality finishes, and peaceful living.',
                                   imagePath:
                                       'assets/gallery/SaiAdhaar5BuildingImage.jpg',
                                   galleryImages: [
@@ -192,7 +192,7 @@ class _HomePageState extends State<HomePage> {
                                 child: const _ProjectSection(
                                   title: 'Upcoming Projects',
                                   description:
-                                      'New landmarks are being planned to bring elegant living and enduring value to the next generation of residents.',
+                                      'Sai Adhaar VI, Taking our commitment to comfort even higher, our newest project features enhanced modern finishes, optimized living spaces, and a perfected approach to peaceful living.',
                                   imagePath:
                                       'assets/gallery/SaiAdhaar6BuildingImage.png',
                                   galleryImages: [
@@ -265,19 +265,61 @@ class AboutUsSection extends StatelessWidget {
       year: '2014',
       title: 'Established',
       description:
-          'Shri Sai Shraddha Developers was founded with a clear vision of creating premium spaces with lasting value.',
+          'Shri Sai Shraddha Developers was founded with a clear vision of creating premium apartments with lasting value.',
     ),
     _TimelineItem(
       year: '2017',
-      title: 'First Project',
+      title: 'Hari Residency',
       description:
           'Our first residential development set the tone for quality craftsmanship, modern planning, and trusted delivery.',
     ),
     _TimelineItem(
       year: '2021',
-      title: 'Second Project',
+      title: 'Meera Enclave',
       description:
           'We expanded our footprint with a landmark project designed for families seeking comfort, elegance, and long-term growth.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar',
+      description:
+          'First Project of our Sai Adhaar portfolio, showcasing our commitment to quality and innovation.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar II',
+      description:
+          'Second Project of our Sai Adhaar portfolio, With modern design and premium finishes.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar III',
+      description:
+          'Third Project of our Sai Adhaar portfolio, showcasing our design and comfort.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar IV',
+      description:
+          'Fourth Project of our Sai Adhaar portfolio, very well improoved in every aspect.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Saiba Enclave',
+      description:
+          'Our first partnership project and new teretory for us, showcasing our ability to collaborate and deliver excellence in residential development.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar V',
+      description:
+          'Fifth Project of our Sai Adhaar portfolio, continuing our legacy of quality and innovation. and kind of perfecting our approach to residential development.',
+    ),
+    _TimelineItem(
+      year: '2021',
+      title: 'Sai Adhaar VI',
+      description:
+          'Sixth Project of our Sai Adhaar portfolio, making us more confident in our approach to residential development, and showcasing our ability to deliver excellence in every project.',
     ),
   ];
 
@@ -312,7 +354,7 @@ class AboutUsSection extends StatelessWidget {
               ),
               SizedBox(height: isMobile ? 10 : 12),
               Text(
-                'We create premium real estate experiences with thoughtful planning, modern finishes, and a commitment to long-term value.',
+                'With over a decade of dedicated experience in residential development, Shri Sai Shraddha Developers has built a legacy of trust, quality, and precision. We specialize in crafting premium, thoughtfully designed apartments that prioritize spaciousness, modern aesthetics, and peaceful community living.',
                 style: TextStyle(
                   fontSize: isMobile ? 15 : 16,
                   color: const Color(0xFF475569),
@@ -505,121 +547,119 @@ class HeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
+    // Shared Logo and Brand Name Widget
+    final brandIdentity = Row(
       children: [
+        Image.asset(
+          'assets/images/logo.jpeg',
+          width: isDesktop ? 68 : 58,
+          height: isDesktop ? 68 : 58,
+        ),
+        const SizedBox(width: 12),
         Expanded(
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                'assets/images/logo.jpeg',
-                width: isDesktop ? 58 : 48,
-                height: isDesktop ? 58 : 48,
+              Text(
+                'Sai Shraddha Developers',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: isDesktop ? 18 : 15,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Shri Sai Shraddha Developers',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isDesktop ? 18 : 15,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
-                    Text(
-                      'Premium property development',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isDesktop ? 12 : 11,
-                        color: const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
+              Text(
+                'Building Apartments and Trust together.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: isDesktop ? 12 : 11,
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],
           ),
         ),
-        if (isDesktop)
+      ],
+    );
+
+    // Desktop Layout: Side-by-side
+    if (isDesktop) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(child: brandIdentity),
           Row(
             children: [
-              _NavItem(
-                key: const ValueKey('nav-about'),
-                label: 'About Us',
-                onTap: () => onNavigate(aboutKey),
-              ),
+              _NavItem(label: 'About Us', onTap: () => onNavigate(aboutKey)),
               const SizedBox(width: 24),
               _NavItem(
-                key: const ValueKey('nav-ongoing'),
-                label: 'Ongoing Projects',
+                label: 'Ongoing Project',
                 onTap: () => onNavigate(ongoingKey),
               ),
               const SizedBox(width: 24),
               _NavItem(
-                key: const ValueKey('nav-upcoming'),
-                label: 'Upcoming Projects',
+                label: 'Upcoming Project',
                 onTap: () => onNavigate(upcomingKey),
               ),
               const SizedBox(width: 24),
               _NavItem(
-                key: const ValueKey('nav-completed'),
                 label: 'Completed Projects',
                 onTap: () => onNavigate(completedKey),
               ),
               const SizedBox(width: 24),
               _NavItem(
-                key: const ValueKey('nav-contact'),
                 label: 'Contact Us',
                 onTap: () => onNavigate(contactKey),
               ),
             ],
-          )
-        else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+        ],
+      );
+    }
+    // Mobile Layout: Stacked vertically
+    else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          brandIdentity,
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _NavItem(
-                    compact: true,
-                    label: 'About Us',
-                    onTap: () => onNavigate(aboutKey),
-                  ),
-                  _NavItem(
-                    compact: true,
-                    label: 'Ongoing',
-                    onTap: () => onNavigate(ongoingKey),
-                  ),
-                  _NavItem(
-                    compact: true,
-                    label: 'Upcoming',
-                    onTap: () => onNavigate(upcomingKey),
-                  ),
-                  _NavItem(
-                    compact: true,
-                    label: 'Completed',
-                    onTap: () => onNavigate(completedKey),
-                  ),
-                  _NavItem(
-                    compact: true,
-                    label: 'Contact',
-                    onTap: () => onNavigate(contactKey),
-                  ),
-                ],
+              _NavItem(
+                compact: true,
+                label: 'About Us',
+                onTap: () => onNavigate(aboutKey),
+              ),
+              _NavItem(
+                compact: true,
+                label: 'Ongoing',
+                onTap: () => onNavigate(ongoingKey),
+              ),
+              _NavItem(
+                compact: true,
+                label: 'Upcoming',
+                onTap: () => onNavigate(upcomingKey),
+              ),
+              _NavItem(
+                compact: true,
+                label: 'Completed',
+                onTap: () => onNavigate(completedKey),
+              ),
+              _NavItem(
+                compact: true,
+                label: 'Contact',
+                onTap: () => onNavigate(contactKey),
               ),
             ],
           ),
-      ],
-    );
+        ],
+      );
+    }
   }
 }
 
@@ -723,21 +763,42 @@ class _ProjectSection extends StatelessWidget {
                     if (galleryImages.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: galleryImages
-                            .map(
-                              (item) => ClipRRect(
+                        spacing: 12,
+                        runSpacing: 12,
+                        // We use .asMap().entries to get both the index and the image path
+                        children: galleryImages.asMap().entries.map((entry) {
+                          final int index = entry.key;
+                          final String imagePath = entry.value;
+
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: () {
+                                // Open the slideshow dialog when tapped
+                                showDialog(
+                                  context: context,
+                                  useSafeArea:
+                                      false, // Allows image to go edge-to-edge
+                                  builder: (context) => ProjectImageGallery(
+                                    images: galleryImages,
+                                    initialIndex: index,
+                                  ),
+                                );
+                              },
+                              child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
                                 child: Image.asset(
-                                  item,
+                                  imagePath,
                                   fit: BoxFit.cover,
-                                  width: 92,
-                                  height: 74,
+                                  width: isMobile
+                                      ? 92
+                                      : 110, // Keep your existing sizing
+                                  height: isMobile ? 74 : 86,
                                 ),
                               ),
-                            )
-                            .toList(),
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ],
                     const SizedBox(height: 16),
@@ -745,7 +806,8 @@ class _ProjectSection extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: () => _downloadBrochure(brochureAssetPath!),
+                          onPressed: () =>
+                              _downloadBrochure(brochureAssetPath!),
                           icon: const Icon(Icons.download_rounded),
                           label: const Text('Download Brochure'),
                           style: ElevatedButton.styleFrom(
@@ -798,25 +860,50 @@ class _ProjectSection extends StatelessWidget {
                             Wrap(
                               spacing: 12,
                               runSpacing: 12,
-                              children: galleryImages
-                                  .map(
-                                    (item) => ClipRRect(
+                              // We use .asMap().entries to get both the index and the image path
+                              children: galleryImages.asMap().entries.map((
+                                entry,
+                              ) {
+                                final int index = entry.key;
+                                final String imagePath = entry.value;
+
+                                return MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      // Open the slideshow dialog when tapped
+                                      showDialog(
+                                        context: context,
+                                        useSafeArea:
+                                            false, // Allows image to go edge-to-edge
+                                        builder: (context) =>
+                                            ProjectImageGallery(
+                                              images: galleryImages,
+                                              initialIndex: index,
+                                            ),
+                                      );
+                                    },
+                                    child: ClipRRect(
                                       borderRadius: BorderRadius.circular(14),
                                       child: Image.asset(
-                                        item,
+                                        imagePath,
                                         fit: BoxFit.cover,
-                                        width: 110,
-                                        height: 86,
+                                        width: isMobile
+                                            ? 92
+                                            : 110, // Keep your existing sizing
+                                        height: isMobile ? 74 : 86,
                                       ),
                                     ),
-                                  )
-                                  .toList(),
+                                  ),
+                                );
+                              }).toList(),
                             ),
                           ],
                           if (brochureAssetPath != null) ...[
                             const SizedBox(height: 16),
                             ElevatedButton.icon(
-                              onPressed: () => _downloadBrochure(brochureAssetPath!),
+                              onPressed: () =>
+                                  _downloadBrochure(brochureAssetPath!),
                               icon: const Icon(Icons.download_rounded),
                               label: const Text('Download Brochure'),
                               style: ElevatedButton.styleFrom(
@@ -863,161 +950,120 @@ class HeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = !isDesktop;
-
-    return Flex(
-      direction: isDesktop ? Axis.horizontal : Axis.vertical,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // 1. Extract the text and buttons into a reusable variable
+    final textContent = Column(
       crossAxisAlignment: isDesktop
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          flex: isDesktop ? 5 : 0,
-          child: Column(
-            crossAxisAlignment: isDesktop
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.stretch,
+        Text(
+          'Modern Apartments and premium spaces built for life.',
+          style: TextStyle(
+            fontSize: isDesktop ? 42 : 30,
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+            color: const Color(0xFF0F172A),
+          ),
+        ),
+        SizedBox(height: isDesktop ? 20 : 16),
+        Text(
+          'Discover award-worthy residential developments crafted for comfort, quality, and lasting value.',
+          style: TextStyle(
+            fontSize: isDesktop ? 18 : 16,
+            color: const Color(0xFF475569),
+            height: 1.7,
+          ),
+        ),
+        SizedBox(height: isDesktop ? 28 : 20),
+        if (isDesktop)
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
             children: [
-              Text(
-                'Modern homes and premium spaces built for life.',
-                style: TextStyle(
-                  fontSize: isDesktop ? 42 : 30,
-                  fontWeight: FontWeight.w800,
-                  height: 1.1,
-                  color: const Color(0xFF0F172A),
+              ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => const BookVisitDialog(),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 18,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text(
+                  'Book a Visit',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
-              SizedBox(height: isMobile ? 16 : 20),
-              Text(
-                'Discover award-worthy residential and commercial developments crafted for comfort, quality, and lasting value.',
-                style: TextStyle(
-                  fontSize: isDesktop ? 18 : 16,
-                  color: const Color(0xFF475569),
-                  height: 1.7,
+            ],
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => const BookVisitDialog(),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text(
+                  'Book a Visit',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
-              SizedBox(height: isMobile ? 20 : 28),
-              if (isDesktop)
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 12,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0D9488),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 28,
-                          vertical: 18,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text(
-                        'View Projects',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF0D9488)),
-                        foregroundColor: const Color(0xFF0F172A),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 28,
-                          vertical: 18,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text(
-                        'Contact Us',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0D9488),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 16,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'View Projects',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF0D9488)),
-                          foregroundColor: const Color(0xFF0F172A),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 16,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'Contact Us',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 12),
             ],
           ),
-        ),
-        SizedBox(width: isDesktop ? 32 : 0, height: isDesktop ? 0 : 24),
-        Expanded(
-          flex: 4,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Image.asset(
-              'assets/gallery/project-1.jpg',
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: isDesktop ? 420 : 240,
-            ),
-          ),
-        ),
       ],
     );
+
+    // 2. Extract the image into a reusable variable
+    final imageContent = ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Image.asset(
+        'assets/gallery/project-1.jpg',
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: isDesktop ? 420 : 240,
+      ),
+    );
+
+    // 3. Render side-by-side on desktop, or stacked on mobile
+    if (isDesktop) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(flex: 5, child: textContent),
+          const SizedBox(width: 32),
+          Expanded(flex: 4, child: imageContent),
+        ],
+      );
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [textContent, const SizedBox(height: 24), imageContent],
+      );
+    }
   }
 }
 
@@ -1282,7 +1328,12 @@ class ProjectIntro extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => const BookVisitDialog(),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF0D9488),
                             padding: const EdgeInsets.symmetric(
@@ -1294,7 +1345,7 @@ class ProjectIntro extends StatelessWidget {
                             ),
                           ),
                           child: const Text(
-                            'Schedule a Consultation',
+                            'Book a Visit',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -1333,7 +1384,12 @@ class ProjectIntro extends StatelessWidget {
                       ),
                       const SizedBox(width: 24),
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => const BookVisitDialog(),
+                          );
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0D9488),
                           padding: const EdgeInsets.symmetric(
@@ -1345,7 +1401,7 @@ class ProjectIntro extends StatelessWidget {
                           ),
                         ),
                         child: const Text(
-                          'Schedule a Consultation',
+                          'Book a Visit',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -1394,7 +1450,7 @@ class FooterSection extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Email: hello@shrisaishraddhadevelopers.com | Phone: (555) 123-4567',
+            'Email: shrisaishraddhadevelopers@gmail.com | Mobile: +91 98239 70755',
             style: TextStyle(
               color: Color(0xFFCBD5E1),
               fontSize: 14,
@@ -1411,6 +1467,329 @@ class FooterSection extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class ProjectImageGallery extends StatefulWidget {
+  const ProjectImageGallery({
+    super.key,
+    required this.images,
+    required this.initialIndex,
+  });
+
+  final List<String> images;
+  final int initialIndex;
+
+  @override
+  State<ProjectImageGallery> createState() => _ProjectImageGalleryState();
+}
+
+class _ProjectImageGalleryState extends State<ProjectImageGallery> {
+  late PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _nextPage() {
+    if (_currentIndex < widget.images.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _previousPage() {
+    if (_currentIndex > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.zero,
+      child: Scaffold(
+        backgroundColor: Colors.black.withOpacity(0.95),
+        body: Stack(
+          children: [
+            // Swipeable Image Viewer with Pinch-to-Zoom
+            PageView.builder(
+              controller: _pageController,
+              itemCount: widget.images.length,
+              onPageChanged: (index) {
+                setState(() => _currentIndex = index);
+              },
+              itemBuilder: (context, index) {
+                return InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 4.0, // Allows users to pinch and zoom in
+                  child: Image.asset(widget.images[index], fit: BoxFit.contain),
+                );
+              },
+            ),
+
+            // Top Bar: Close Button and Counter
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${_currentIndex + 1} / ${widget.images.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Desktop Left/Right Navigation Arrows
+            if (MediaQuery.of(context).size.width > 600) ...[
+              if (_currentIndex > 0)
+                Positioned(
+                  left: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios,
+                        color: Colors.white,
+                        size: 40,
+                      ),
+                      onPressed: _previousPage,
+                    ),
+                  ),
+                ),
+              if (_currentIndex < widget.images.length - 1)
+                Positioned(
+                  right: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_forward_ios,
+                        color: Colors.white,
+                        size: 40,
+                      ),
+                      onPressed: _nextPage,
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BookVisitDialog extends StatefulWidget {
+  const BookVisitDialog({super.key});
+
+  @override
+  State<BookVisitDialog> createState() => _BookVisitDialogState();
+}
+
+class _BookVisitDialogState extends State<BookVisitDialog> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Variables to hold the form data
+  String? _name;
+  String? _email;
+  String? _mobile;
+  String? _preferredTime;
+
+  final List<String> _timeOptions = ['Morning', 'Afternoon', 'Evening'];
+
+  // Shared styling for our text fields
+  final _inputDecoration = InputDecoration(
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF0D9488), width: 2),
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+  );
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+
+      // TODO: Send this data to your backend or email service
+      print('New Lead: $_name, $_email, $_mobile, Call in the $_preferredTime');
+
+      // Close the dialog
+      Navigator.of(context).pop();
+
+      // Show a success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Thank you! Our team will contact you soon.'),
+          backgroundColor: const Color(0xFF0D9488),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: Colors.white,
+      child: Container(
+        padding: const EdgeInsets.all(32),
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Form(
+          key: _formKey,
+          // Wrap the Column in a SingleChildScrollView
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header & Close Button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Book a Visit',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Leave your details below and our team will get back to you to schedule your visit.',
+                  style: TextStyle(color: Color(0xFF64748B), height: 1.5),
+                ),
+                const SizedBox(height: 24),
+
+                // Name Field
+                TextFormField(
+                  decoration: _inputDecoration.copyWith(labelText: 'Full Name'),
+                  textCapitalization: TextCapitalization.words,
+                  validator: (value) => value == null || value.isEmpty
+                      ? 'Please enter your name'
+                      : null,
+                  onSaved: (value) => _name = value,
+                ),
+                const SizedBox(height: 16),
+
+                // Email Field
+                TextFormField(
+                  decoration: _inputDecoration.copyWith(
+                    labelText: 'Email Address (Optional)',
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  onSaved: (value) => _email = value,
+                ),
+                const SizedBox(height: 16),
+
+                // Mobile Field
+                TextFormField(
+                  decoration: _inputDecoration.copyWith(
+                    labelText: 'Mobile Number',
+                    prefixText: '+91 ',
+                  ),
+                  keyboardType: TextInputType.phone,
+                  validator: (value) => value == null || value.isEmpty
+                      ? 'Please enter your mobile number'
+                      : null,
+                  onSaved: (value) => _mobile = value,
+                ),
+                const SizedBox(height: 16),
+
+                // Time Dropdown
+                DropdownButtonFormField<String>(
+                  decoration: _inputDecoration.copyWith(
+                    labelText: 'Preferred time to call',
+                  ),
+                  items: _timeOptions.map((String time) {
+                    return DropdownMenuItem<String>(
+                      value: time,
+                      child: Text(time),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    setState(() {
+                      _preferredTime = newValue;
+                    });
+                  },
+                  validator: (value) =>
+                      value == null ? 'Please select a preferred time' : null,
+                ),
+                const SizedBox(height: 32),
+
+                // Submit Button
+                ElevatedButton(
+                  onPressed: _submitForm,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0D9488),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'Submit Details',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
