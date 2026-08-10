@@ -2,6 +2,8 @@ import 'dart:html' as html;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 void main() {
   runApp(const RealEstateApp());
@@ -190,7 +192,7 @@ class _HomePageState extends State<HomePage> {
                               Container(
                                 key: _upcomingKey,
                                 child: const _ProjectSection(
-                                  title: 'Upcoming Projects',
+                                  title: 'Upcoming Project',
                                   description:
                                       'Sai Adhaar VI, Taking our commitment to comfort even higher, our newest project features enhanced modern finishes, optimized living spaces, and a perfected approach to peaceful living.',
                                   imagePath:
@@ -1623,18 +1625,19 @@ class BookVisitDialog extends StatefulWidget {
   State<BookVisitDialog> createState() => _BookVisitDialogState();
 }
 
+// Add this state class to replace your previous _BookVisitDialogState
 class _BookVisitDialogState extends State<BookVisitDialog> {
   final _formKey = GlobalKey<FormState>();
 
-  // Variables to hold the form data
   String? _name;
   String? _email;
   String? _mobile;
   String? _preferredTime;
 
+  bool _isSubmitting = false; // Tracks loading state
+
   final List<String> _timeOptions = ['Morning', 'Afternoon', 'Evening'];
 
-  // Shared styling for our text fields
   final _inputDecoration = InputDecoration(
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     focusedBorder: OutlineInputBorder(
@@ -1644,27 +1647,74 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
   );
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
-      // TODO: Send this data to your backend or email service
-      print('New Lead: $_name, $_email, $_mobile, Call in the $_preferredTime');
+      setState(() {
+        _isSubmitting = true;
+      });
 
-      // Close the dialog
-      Navigator.of(context).pop();
+      // PASTE YOUR GOOGLE SCRIPT WEB APP URL HERE
+      final String scriptUrl =
+          'https://script.google.com/macros/s/AKfycbza_wCb_RTMadQLzdTNyMnnjkPQx4tEqgAfu5Gyu-SvZNsQlKXQ7Q7p879HJCbpHabJ/exec';
 
-      // Show a success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Thank you! Our team will contact you soon.'),
-          backgroundColor: const Color(0xFF0D9488),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
+      try {
+        // Instead of sending a JSON body, we attach the data directly to the URL
+        final Uri urlWithParams = Uri.parse(scriptUrl).replace(
+          queryParameters: {
+            'name': _name,
+            'email': _email != null && _email!.isNotEmpty
+                ? _email
+                : 'No email provided',
+            'mobile': _mobile,
+            'time': _preferredTime,
+          },
+        );
+
+        final response = await http.get(urlWithParams);
+
+        if (response.statusCode == 200 || response.statusCode == 302) {
+          if (mounted) {
+            Navigator.of(context).pop(); // Close dialog
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text(
+                  'Thank you! Our team will contact you soon.',
+                ),
+                backgroundColor: const Color(0xFF0D9488),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        } else {
+          throw Exception('Failed to submit form');
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                'Something went wrong. Please try again or call us.',
+              ),
+              backgroundColor: Colors.redAccent,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+          });
+        }
+      }
     }
   }
 
@@ -1678,13 +1728,11 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
         constraints: const BoxConstraints(maxWidth: 420),
         child: Form(
           key: _formKey,
-          // Wrap the Column in a SingleChildScrollView
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header & Close Button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1711,7 +1759,6 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ),
                 const SizedBox(height: 24),
 
-                // Name Field
                 TextFormField(
                   decoration: _inputDecoration.copyWith(labelText: 'Full Name'),
                   textCapitalization: TextCapitalization.words,
@@ -1722,7 +1769,6 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Email Field
                 TextFormField(
                   decoration: _inputDecoration.copyWith(
                     labelText: 'Email Address (Optional)',
@@ -1732,7 +1778,6 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Mobile Field
                 TextFormField(
                   decoration: _inputDecoration.copyWith(
                     labelText: 'Mobile Number',
@@ -1746,7 +1791,6 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Time Dropdown
                 DropdownButtonFormField<String>(
                   decoration: _inputDecoration.copyWith(
                     labelText: 'Preferred time to call',
@@ -1767,24 +1811,35 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ),
                 const SizedBox(height: 32),
 
-                // Submit Button
                 ElevatedButton(
-                  onPressed: _submitForm,
+                  onPressed: _isSubmitting ? null : _submitForm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0D9488),
+                    disabledBackgroundColor: const Color(
+                      0xFF0D9488,
+                    ).withOpacity(0.7),
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Submit Details',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Submit Details',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ],
             ),
