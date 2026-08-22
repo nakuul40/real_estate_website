@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:html' as html;
 
 import 'package:flutter/foundation.dart';
@@ -15,47 +16,47 @@ class RealEstateApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Shri Sai Shraddha Developers',
+      title: 'Shree Sai Shraddha Developers',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0F172A),
-          primary: const Color(0xFF0F172A),
-          secondary: const Color(0xFF0D9488),
-          background: const Color(0xFFF8FAFC),
+          seedColor: const Color(0xFFEC4899), // Vibrant Brand Pink
+          primary: const Color(0xFF111827), // Deep Charcoal
+          secondary: const Color(0xFFEC4899), // Vibrant Brand Pink
+          background: const Color(0xFFF9FAFB), // Off-white
           surface: Colors.white,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        scaffoldBackgroundColor: const Color(0xFFF9FAFB),
         textTheme: const TextTheme(
           displayLarge: TextStyle(
             fontSize: 42,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: Color(0xFFEC4899),
           ),
           titleLarge: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: Color(0xFFEC4899),
           ),
           titleMedium: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF334155),
+            color: Color(0xFFEC4899),
           ),
           bodyLarge: TextStyle(
             fontSize: 16,
             height: 1.6,
-            color: Color(0xFF334155),
+            color: Color(0xFFEC4899),
           ),
-          bodyMedium: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+          bodyMedium: TextStyle(fontSize: 14, color: Color(0xFFEC4899)),
         ),
         appBarTheme: const AppBarTheme(
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           backgroundColor: Colors.transparent,
-          iconTheme: IconThemeData(color: Color(0xFF0F172A)),
+          iconTheme: IconThemeData(color: Color(0xFFEC4899)),
           titleTextStyle: TextStyle(
-            color: Color(0xFF0F172A),
+            color: Color(0xFFEC4899),
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -81,6 +82,7 @@ class _HomePageState extends State<HomePage> {
   final GlobalKey _completedKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
   bool _showScrollToTop = false;
+  Timer? _visitDialogTimer;
 
   static const galleryImages = [
     'assets/gallery/SaiAdhaar1.jpeg',
@@ -123,10 +125,31 @@ class _HomePageState extends State<HomePage> {
         setState(() => _showScrollToTop = shouldShow);
       }
     });
+
+    _scheduleVisitPopup();
+  }
+
+  void _scheduleVisitPopup() {
+    _visitDialogTimer?.cancel();
+    _visitDialogTimer = Timer(const Duration(seconds: 45), () {
+      if (!mounted) return;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        showDialog(
+          context: context,
+          builder: (context) => const BookVisitDialog(),
+        ).then((_) {
+          _scheduleVisitPopup();
+        });
+      });
+    });
   }
 
   @override
   void dispose() {
+    _visitDialogTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -167,6 +190,8 @@ class _HomePageState extends State<HomePage> {
                               ),
                               SizedBox(height: isMobile ? 24 : 48),
                               HeroSection(isDesktop: isDesktop),
+                              SizedBox(height: isMobile ? 24 : 48),
+                              ImageMarquee(images: galleryImages),
                               SizedBox(height: isMobile ? 24 : 48),
                               AboutUsSection(key: _aboutKey),
                               SizedBox(height: isMobile ? 24 : 48),
@@ -218,6 +243,24 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                     SizedBox(height: isMobile ? 16 : 24),
                                     GalleryGrid(images: galleryImages),
+                                    SizedBox(height: isMobile ? 24 : 32),
+                                    const Text(
+                                      'Our Journey',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFFEC4899),
+                                      ),
+                                    ),
+                                    SizedBox(height: isMobile ? 16 : 20),
+                                    ...AboutUsSection.milestones.map(
+                                      (item) => Padding(
+                                        padding: EdgeInsets.only(
+                                          bottom: isMobile ? 14 : 18,
+                                        ),
+                                        child: _TimelineEntry(item: item),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -244,13 +287,101 @@ class _HomePageState extends State<HomePage> {
                         ? FloatingActionButton(
                             key: const ValueKey('scroll-top-button'),
                             onPressed: _scrollToTop,
-                            backgroundColor: const Color(0xFF0D9488),
-                            child: const Icon(Icons.arrow_upward),
+                            backgroundColor: const Color(0xFFEC4899),
+                            child: const Icon(
+                              Icons.arrow_upward,
+                              color: Color(0xFFF9FAFB),
+                            ),
                           )
                         : const SizedBox.shrink(key: ValueKey('empty')),
                   ),
                 ),
               ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class ImageMarquee extends StatefulWidget {
+  const ImageMarquee({super.key, required this.images});
+
+  final List<String> images;
+
+  @override
+  State<ImageMarquee> createState() => _ImageMarqueeState();
+}
+
+class _ImageMarqueeState extends State<ImageMarquee> {
+  late final ScrollController _controller;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ScrollController();
+    _timer = Timer.periodic(const Duration(milliseconds: 24), (_) {
+      if (!_controller.hasClients) return;
+
+      final maxScroll = _controller.position.maxScrollExtent;
+      if (_controller.offset >= maxScroll) {
+        _controller.jumpTo(0);
+        return;
+      }
+
+      _controller.jumpTo(_controller.offset + 1);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [...widget.images, ...widget.images];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFEC4899), width: 1),
+      ),
+      child: SizedBox(
+        height: 210,
+        child: ListView.builder(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          itemCount: items.length,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          itemBuilder: (context, index) {
+            final imagePath = items[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFFEC4899),
+                      width: 1,
+                    ),
+                  ),
+                  child: Image.asset(
+                    imagePath,
+                    fit: BoxFit.cover,
+                    width: 200,
+                    height: 210,
+                  ),
+                ),
+              ),
             );
           },
         ),
@@ -267,7 +398,7 @@ class AboutUsSection extends StatelessWidget {
       year: '2014',
       title: 'Established',
       description:
-          'Shri Sai Shraddha Developers was founded with a clear vision of creating premium apartments with lasting value.',
+          'Shree Sai Shraddha Developers was founded with a clear vision of creating premium apartments with lasting value.',
     ),
     _TimelineItem(
       year: '2017',
@@ -351,23 +482,16 @@ class AboutUsSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: isMobile ? 24 : 28,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFFEC4899),
                 ),
               ),
               SizedBox(height: isMobile ? 10 : 12),
               Text(
-                'With over a decade of dedicated experience in residential development, Shri Sai Shraddha Developers has built a legacy of trust, quality, and precision. We specialize in crafting premium, thoughtfully designed apartments that prioritize spaciousness, modern aesthetics, and peaceful community living.',
+                'With over a decade of dedicated experience in residential development, Shree Sai Shraddha Developers has built a legacy of trust, quality, and precision. We specialize in crafting premium, thoughtfully designed apartments that prioritize spaciousness, modern aesthetics, and peaceful community living.',
                 style: TextStyle(
                   fontSize: isMobile ? 15 : 16,
                   color: const Color(0xFF475569),
                   height: 1.75,
-                ),
-              ),
-              SizedBox(height: isMobile ? 20 : 28),
-              ...milestones.map(
-                (item) => Padding(
-                  padding: EdgeInsets.only(bottom: isMobile ? 14 : 18),
-                  child: _TimelineEntry(item: item),
                 ),
               ),
             ],
@@ -398,7 +522,7 @@ class _TimelineEntry extends StatelessWidget {
                         width: 12,
                         height: 12,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF0D9488),
+                          color: Color(0xFFEC4899),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -408,7 +532,7 @@ class _TimelineEntry extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0D9488),
+                          color: Color(0xFFEC4899),
                           letterSpacing: 0.4,
                         ),
                       ),
@@ -418,7 +542,7 @@ class _TimelineEntry extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFF9FAFB),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Column(
@@ -429,7 +553,7 @@ class _TimelineEntry extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFFEC4899),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -437,7 +561,7 @@ class _TimelineEntry extends StatelessWidget {
                           item.description,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF64748B),
+                            color: Color(0xFF6B7280),
                             height: 1.6,
                           ),
                         ),
@@ -455,7 +579,7 @@ class _TimelineEntry extends StatelessWidget {
                         width: 16,
                         height: 16,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF0D9488),
+                          color: Color(0xFFEC4899),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -471,7 +595,7 @@ class _TimelineEntry extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: const Color(0xFFF9FAFB),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
@@ -482,7 +606,7 @@ class _TimelineEntry extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0D9488),
+                              color: Color(0xFFEC4899),
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -492,7 +616,7 @@ class _TimelineEntry extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: Color(0xFFEC4899),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -500,7 +624,7 @@ class _TimelineEntry extends StatelessWidget {
                             item.description,
                             style: const TextStyle(
                               fontSize: 14,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF6B7280),
                               height: 1.6,
                             ),
                           ),
@@ -569,7 +693,7 @@ class HeaderBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: isDesktop ? 18 : 15,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFFEC4899),
                 ),
               ),
               Text(
@@ -578,7 +702,7 @@ class HeaderBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: isDesktop ? 12 : 11,
-                  color: const Color(0xFF64748B),
+                  color: const Color(0xFF6B7280),
                 ),
               ),
             ],
@@ -686,7 +810,7 @@ class _NavItem extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: const Color(0xFF334155),
+            color: const Color(0xFFEC4899),
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
             fontSize: compact ? 12 : 14,
@@ -750,7 +874,7 @@ class _ProjectSection extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFFEC4899),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -787,15 +911,22 @@ class _ProjectSection extends StatelessWidget {
                                   ),
                                 );
                               },
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.asset(
-                                  imagePath,
-                                  fit: BoxFit.cover,
-                                  width: isMobile
-                                      ? 92
-                                      : 110, // Keep your existing sizing
-                                  height: isMobile ? 74 : 86,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: const Color(0xFFEC4899),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.asset(
+                                    imagePath,
+                                    fit: BoxFit.cover,
+                                    width: isMobile ? 92 : 110,
+                                    height: isMobile ? 74 : 86,
+                                  ),
                                 ),
                               ),
                             ),
@@ -811,9 +942,13 @@ class _ProjectSection extends StatelessWidget {
                           onPressed: () =>
                               _downloadBrochure(brochureAssetPath!),
                           icon: const Icon(Icons.download_rounded),
-                          label: const Text('Download Brochure'),
+                          label: const Text(
+                            'Download Brochure',
+                            style: TextStyle(color: Color(0xFFF9FAFB)),
+                          ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0D9488),
+                            backgroundColor: const Color(0xFFEC4899),
+                            foregroundColor: const Color(0xFFF9FAFB),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -845,7 +980,7 @@ class _ProjectSection extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
+                              color: Color(0xFFEC4899),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -885,15 +1020,22 @@ class _ProjectSection extends StatelessWidget {
                                             ),
                                       );
                                     },
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(14),
-                                      child: Image.asset(
-                                        imagePath,
-                                        fit: BoxFit.cover,
-                                        width: isMobile
-                                            ? 92
-                                            : 110, // Keep your existing sizing
-                                        height: isMobile ? 74 : 86,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: const Color(0xFFEC4899),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: Image.asset(
+                                          imagePath,
+                                          fit: BoxFit.cover,
+                                          width: isMobile ? 92 : 110,
+                                          height: isMobile ? 74 : 86,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -907,9 +1049,13 @@ class _ProjectSection extends StatelessWidget {
                               onPressed: () =>
                                   _downloadBrochure(brochureAssetPath!),
                               icon: const Icon(Icons.download_rounded),
-                              label: const Text('Download Brochure'),
+                              label: const Text(
+                                'Download Brochure',
+                                style: TextStyle(color: Color(0xFFF9FAFB)),
+                              ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0D9488),
+                                backgroundColor: const Color(0xFFEC4899),
+                                foregroundColor: const Color(0xFFF9FAFB),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 14,
@@ -926,13 +1072,22 @@ class _ProjectSection extends StatelessWidget {
                     const SizedBox(width: 24),
                     Column(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.asset(
-                            imagePath,
-                            fit: BoxFit.contain,
-                            width: 320,
-                            height: 220,
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: const Color(0xFFEC4899),
+                              width: 1,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.asset(
+                              imagePath,
+                              fit: BoxFit.contain,
+                              width: 320,
+                              height: 220,
+                            ),
                           ),
                         ),
                       ],
@@ -964,7 +1119,7 @@ class HeroSection extends StatelessWidget {
             fontSize: isDesktop ? 42 : 30,
             fontWeight: FontWeight.w800,
             height: 1.1,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFFEC4899),
           ),
         ),
         SizedBox(height: isDesktop ? 20 : 16),
@@ -990,7 +1145,8 @@ class HeroSection extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0D9488),
+                  backgroundColor: const Color(0xFFEC4899),
+                  foregroundColor: const Color(0xFFF9FAFB),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
                     vertical: 18,
@@ -1018,7 +1174,8 @@ class HeroSection extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0D9488),
+                  backgroundColor: const Color(0xFFEC4899),
+                  foregroundColor: const Color(0xFFF9FAFB),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 16,
@@ -1039,13 +1196,19 @@ class HeroSection extends StatelessWidget {
     );
 
     // 2. Extract the image into a reusable variable
-    final imageContent = ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Image.asset(
-        'assets/gallery/project-1.jpg',
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: isDesktop ? 420 : 240,
+    final imageContent = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFFEC4899), width: 1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Image.asset(
+          'assets/gallery/project-1.jpg',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: isDesktop ? 420 : 240,
+        ),
       ),
     );
 
@@ -1083,7 +1246,7 @@ class SectionTitle extends StatelessWidget {
         const SizedBox(height: 8),
         const Text(
           'Handpicked completed projects showcasing modern architecture, elegant interiors, and community-led design.',
-          style: TextStyle(fontSize: 16, color: Color(0xFF64748B)),
+          style: TextStyle(fontSize: 16, color: Color(0xFF6B7280)),
         ),
       ],
     );
@@ -1185,97 +1348,103 @@ class _GalleryCardState extends State<GalleryCard> {
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(widget.imagePath, fit: BoxFit.contain),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.18),
-                    ],
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFEC4899), width: 1),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(widget.imagePath, fit: BoxFit.contain),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.18),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isCompact = constraints.maxWidth < 280;
-                    return isCompact
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _projectNameFor(widget.imagePath),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: const Text(
-                                  'View',
-                                  style: TextStyle(
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 16,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact = constraints.maxWidth < 280;
+                      return isCompact
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _projectNameFor(widget.imagePath),
+                                  style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                              ),
-                            ],
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _projectNameFor(widget.imagePath),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: const Text(
-                                  'View',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.18),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    'View',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                  },
+                              ],
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _projectNameFor(widget.imagePath),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.18),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    'View',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1314,7 +1483,7 @@ class ProjectIntro extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFFEC4899),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -1337,7 +1506,8 @@ class ProjectIntro extends StatelessWidget {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0D9488),
+                            backgroundColor: const Color(0xFFEC4899),
+                            foregroundColor: const Color(0xFFF9FAFB),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
                               vertical: 16,
@@ -1369,7 +1539,7 @@ class ProjectIntro extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFFEC4899),
                               ),
                             ),
                             SizedBox(height: 12),
@@ -1393,7 +1563,8 @@ class ProjectIntro extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0D9488),
+                          backgroundColor: const Color(0xFFEC4899),
+                          foregroundColor: const Color(0xFFF9FAFB),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 34,
                             vertical: 20,
@@ -1427,7 +1598,7 @@ class FooterSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF111827),
         borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
@@ -1443,7 +1614,7 @@ class FooterSection extends StatelessWidget {
           ),
           SizedBox(height: 14),
           Text(
-            'Shri Sai Shraddha Developers · Koradi Road · Nagpur, Maharashtra, India',
+            'Shree Sai Shraddha Developers · Koradi Road · Nagpur, Maharashtra, India',
             style: TextStyle(
               color: Color(0xFFCBD5E1),
               fontSize: 14,
@@ -1452,7 +1623,7 @@ class FooterSection extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Email: shrisaishraddhadevelopers@gmail.com | Mobile: +91 98239 70755',
+            'Email: shreeshraddhadevelopers@gmail.com | Mobile: +91 98239 70755',
             style: TextStyle(
               color: Color(0xFFCBD5E1),
               fontSize: 14,
@@ -1642,7 +1813,7 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF0D9488), width: 2),
+      borderSide: const BorderSide(color: Color(0xFFEC4899), width: 2),
     ),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
   );
@@ -1682,7 +1853,7 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 content: const Text(
                   'Thank you! Our team will contact you soon.',
                 ),
-                backgroundColor: const Color(0xFF0D9488),
+                backgroundColor: const Color(0xFFEC4899),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -1741,13 +1912,13 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFFEC4899),
                       ),
                     ),
                     IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                      icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -1755,7 +1926,7 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 const SizedBox(height: 8),
                 const Text(
                   'Leave your details below and our team will get back to you to schedule your visit.',
-                  style: TextStyle(color: Color(0xFF64748B), height: 1.5),
+                  style: TextStyle(color: Color(0xFF6B7280), height: 1.5),
                 ),
                 const SizedBox(height: 24),
 
@@ -1814,9 +1985,10 @@ class _BookVisitDialogState extends State<BookVisitDialog> {
                 ElevatedButton(
                   onPressed: _isSubmitting ? null : _submitForm,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D9488),
+                    backgroundColor: const Color(0xFFEC4899),
+                    foregroundColor: const Color(0xFFF9FAFB),
                     disabledBackgroundColor: const Color(
-                      0xFF0D9488,
+                      0xFFEC4899,
                     ).withOpacity(0.7),
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
